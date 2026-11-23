@@ -179,7 +179,7 @@ async def parse_object(
     # with a single bucket for objects and segments
     if migration_object["isSegmented"] and not migration_object["multipartParts"]:
         click.echo(
-            f"Treating object {migration_object['key']} without segments as possible v1 object."
+            f"Object {migration_object['key']} without segments is possibly empty or a v1 object."
         )
         v1_segment_objects = await sd_lock_utility.os_client.get_container_objects(
             session,
@@ -223,8 +223,7 @@ async def parse_object(
         ):
             click.echo(
                 f"Object {object['name']} contains segments of differing size, "
-                + "or segments smaller than 5 MiB before the final segment."
-                + "The object will be sliced to new segments.",
+                + "or segments smaller than 5 MiB before the final segment.",
                 err=True,
             )
             migration_object["isFUBAR"] = True
@@ -440,6 +439,14 @@ async def wrap_object_copy(
         if migration_object.get("isFUBAR", ""):
             # TODO: handle malformed segments separately later
             # Skip for now to prevent breaking the object
+            migration_object["contentDone"] = False
+        elif migration_object["isSegmented"] and not migration_object["multipartParts"]:
+            # Already ruled out v1 objects: segmented object, but no segments found
+            click.echo(
+                f"No segments found for object {migration_object['key']}, "
+                + "nothing to migrate.",
+                err=True,
+            )
             migration_object["contentDone"] = False
         elif migration_object["isSegmented"]:
             try:
