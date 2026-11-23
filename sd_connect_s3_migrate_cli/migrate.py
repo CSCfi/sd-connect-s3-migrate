@@ -11,6 +11,7 @@ import shutil
 import sys
 import typing
 import uuid
+from urllib.parse import urlsplit
 
 import aioboto3
 import aiobotocore.response
@@ -939,6 +940,24 @@ def print_out_migration_results(
     ]
 
 
+def validate_url(input: str) -> str:
+    """Verify user input to be a valid url."""
+    u = urlsplit(input)
+    if u.scheme in ["https", "http"] and u.netloc:
+        return input
+
+    raise click.BadParameter("Please provide a valid URL")
+
+
+def validate_token_format(input: str) -> str:
+    """Verify user input to be a valid token format secrets.token_hex(64)."""
+    token_re = re.compile(r"[0-9a-f]{128}")
+    if token_re.fullmatch(input):
+        return input
+
+    raise click.BadParameter("Please provide a valid token")
+
+
 async def initialize_conversion(
     lock_util_session: sd_lock_utility.types.SDAPISession,
     username: str,
@@ -1012,16 +1031,17 @@ async def initialize_conversion(
         lock_util_session["openstack_auth_url"] = click.prompt(
             "Please enter the authentication API address",
             default="https://pouta.csc.fi:5001/v3",
+            value_proc=validate_url,
         )
 
     # Retrieve the SD Connect API address via CLI if it was not provided
     lock_util_session["address"] = os.environ.get("SD_CONNECT_API_ADDRESS", "")
     if not lock_util_session["address"]:
         lock_util_session["address"] = click.prompt(
-            "Please enter the SD Connect API address", default="https://sd-connect.csc.fi"
+            "Please enter the SD Connect API address",
+            default="https://sd-connect.csc.fi",
+            value_proc=validate_url,
         )
-    if not lock_util_session["address"]:
-        click.echo("No SD Connect API address was provided. Aborting.", err=True)
 
     # Select the project to use, unless it was provided
     lock_util_session["openstack_project_id"] = os.environ.get("OS_PROJECT_ID", "")
@@ -1106,7 +1126,10 @@ async def initialize_conversion(
     if continue_migration:
         sd_connect_api_token = previous_state["apiToken"]
     if not sd_connect_api_token:
-        sd_connect_api_token = click.prompt("Please enter the SD Connect API token")
+        sd_connect_api_token = click.prompt(
+            "Please enter the SD Connect API token", value_proc=validate_token_format
+        )
+
     lock_util_session["token"] = sd_connect_api_token.encode("utf-8")
 
     # Clear the unscoped token from the openstack session and reauth
