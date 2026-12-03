@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-14, windows-2022]
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, windows-2022]
 
     runs-on: ${{ matrix.os }}
 
@@ -183,7 +183,7 @@ jobs:
     strategy:
       max-parallel: 4
       matrix:
-        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-14, windows-2022]
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, windows-2022]
         include:
           - os: ubuntu-22.04
             artifact_name: sd-connect-s3-migrate-cli
@@ -197,7 +197,7 @@ jobs:
             artifact_name: sd-connect-s3-migrate-cli.exe
             os_suffix: windows-amd64
             asset_name: sd-connect-s3-migrate-cli
-          - os: macos-14
+          - os: macos-15
             artifact_name: sd-connect-s3-migrate-cli
             os_suffix: macos-arm64
             asset_name: sd-connect-s3-migrate-cli
@@ -220,7 +220,7 @@ jobs:
         run: |
           choco install zip
       - name: Install macOS dependencies
-        if: matrix.os == 'macos-14'
+        if: matrix.os == 'macos-15'
         run: |
           brew install coreutils
       - name: Install dependencies
@@ -234,7 +234,7 @@ jobs:
         run: |
           pip install windows-curses
       - name: Build sd-connect-s3-migrate-cli artifact for nix
-        if: matrix.os == 'ubuntu-22.04' || matrix.os == 'ubuntu-22.04-arm' || matrix.os == 'macos-14'
+        if: matrix.os == 'ubuntu-22.04' || matrix.os == 'ubuntu-22.04-arm' || matrix.os == 'macos-15'
         run: |
           pyinstaller --onefile sd_connect_s3_migrate_cli/cli.py --name ${{ matrix.asset_name }} --hidden-import=_cffi_backend --collect-all sd_connect_s3_migrate_cli --collect-all aioboto3 --collect-all aiobotocore --collect-submodules boto3 --collect-submodules botocore --collect-all anyascii --hidden-import anyascii._data
       - name: Build sd-connect-s3-migrate-cli artifact for Windows
