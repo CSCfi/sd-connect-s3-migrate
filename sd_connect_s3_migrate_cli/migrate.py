@@ -11,6 +11,7 @@ import shutil
 import sys
 import typing
 import uuid
+from urllib.parse import urlsplit
 
 import aioboto3
 import aiobotocore.response
@@ -178,7 +179,7 @@ async def parse_object(
     # with a single bucket for objects and segments
     if migration_object["isSegmented"] and not migration_object["multipartParts"]:
         click.echo(
-            f"Treating object {migration_object['key']} without segments as possible v1 object."
+            f"Object {migration_object['key']} without segments is possibly empty or a v1 object."
         )
         v1_segment_objects = await sd_lock_utility.os_client.get_container_objects(
             session,
@@ -222,8 +223,7 @@ async def parse_object(
         ):
             click.echo(
                 f"Object {object['name']} contains segments of differing size, "
-                + "or segments smaller than 5 MiB before the final segment."
-                + "The object will be sliced to new segments.",
+                + "or segments smaller than 5 MiB before the final segment.",
                 err=True,
             )
             migration_object["isFUBAR"] = True
@@ -439,6 +439,14 @@ async def wrap_object_copy(
         if migration_object.get("isFUBAR", ""):
             # TODO: handle malformed segments separately later
             # Skip for now to prevent breaking the object
+            migration_object["contentDone"] = False
+        elif migration_object["isSegmented"] and not migration_object["multipartParts"]:
+            # Already ruled out v1 objects: segmented object, but no segments found
+            click.echo(
+                f"No segments found for object {migration_object['key']}, "
+                + "nothing to migrate.",
+                err=True,
+            )
             migration_object["contentDone"] = False
         elif migration_object["isSegmented"]:
             try:
@@ -939,6 +947,24 @@ def print_out_migration_results(
     ]
 
 
+def validate_url(input: str) -> str:
+    """Verify user input to be a valid url."""
+    u = urlsplit(input)
+    if u.scheme in ["https", "http"] and u.netloc:
+        return input
+
+    raise click.BadParameter("Please provide a valid URL")
+
+
+def validate_token_format(input: str) -> str:
+    """Verify user input to be a valid token format secrets.token_hex(64)."""
+    token_re = re.compile(r"[0-9a-f]{128}")
+    if token_re.fullmatch(input):
+        return input
+
+    raise click.BadParameter("Please provide a valid token")
+
+
 async def initialize_conversion(
     lock_util_session: sd_lock_utility.types.SDAPISession,
     username: str,
@@ -1012,16 +1038,17 @@ async def initialize_conversion(
         lock_util_session["openstack_auth_url"] = click.prompt(
             "Please enter the authentication API address",
             default="https://pouta.csc.fi:5001/v3",
+            value_proc=validate_url,
         )
 
     # Retrieve the SD Connect API address via CLI if it was not provided
     lock_util_session["address"] = os.environ.get("SD_CONNECT_API_ADDRESS", "")
     if not lock_util_session["address"]:
         lock_util_session["address"] = click.prompt(
-            "Please enter the SD Connect API address", default="https://sd-connect.csc.fi"
+            "Please enter the SD Connect API address",
+            default="https://sd-connect.csc.fi",
+            value_proc=validate_url,
         )
-    if not lock_util_session["address"]:
-        click.echo("No SD Connect API address was provided. Aborting.", err=True)
 
     # Select the project to use, unless it was provided
     lock_util_session["openstack_project_id"] = os.environ.get("OS_PROJECT_ID", "")
@@ -1106,7 +1133,10 @@ async def initialize_conversion(
     if continue_migration:
         sd_connect_api_token = previous_state["apiToken"]
     if not sd_connect_api_token:
-        sd_connect_api_token = click.prompt("Please enter the SD Connect API token")
+        sd_connect_api_token = click.prompt(
+            "Please enter the SD Connect API token", value_proc=validate_token_format
+        )
+
     lock_util_session["token"] = sd_connect_api_token.encode("utf-8")
 
     # Clear the unscoped token from the openstack session and reauth
