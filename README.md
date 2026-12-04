@@ -7,6 +7,9 @@ As such, now with the move away from the Swift API we need to add a
 suitable tool to fix these compatibility issues between different file
 versions and bucket layouts.
 
+<!--- Following message only concerns users on GitHub side --->
+**PLEASE NOTE: This is not an official channel for contacting CSC and we don't actively follow pull requests and issues here. Please send a message to servicedesk@csc.fi.**
+
 ### Migration GUI
 
 The tool provides a simple UI for starting the migration, and does the
