@@ -7,6 +7,10 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- (users) reminder that github is not actively monitored
+
 ## [2026.12.1] - 2026-12-03
 
 ### Fixed
