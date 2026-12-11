@@ -83,10 +83,10 @@ export function getTimeEstimate(seconds) {
  */
 export function getBucketStatus(statusNum) {
   if (statusNum === 2) {
-    return { type: "error", value: "Urgent" };
+    return { type: "error", value: "Conversion required" };
   }
   if (statusNum === 1) {
-    return { type: "warning", value: "By the end of 2026" };
+    return { type: "warning", value: "Conversion recommended" };
   }
   return null;
 }
