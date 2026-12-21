@@ -7,9 +7,15 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-21
+
 ### Added
 
 - (users) reminder that github is not actively monitored
+
+### Changed
+
+- (users) GUI: Updated conversion need tags (#140)
 
 ## [2026.12.1] - 2026-12-03
 
@@ -413,7 +419,8 @@ and this project adheres to [Calendar Versioning](https://calver.org/).
 - Fixed app flow between the steps (#11)
 
 
-[Unreleased]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/sd-connect-s3-migrate/compare/2026.12.1...HEAD
+[Unreleased]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/sd-connect-s3-migrate/compare/2026.12.2...HEAD
+[2026.12.2]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/sd-connect-s3-migrate/compare/2026.12.1...2026.12.2
 [2026.12.1]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/sd-connect-s3-migrate/compare/2026.12.0...2026.12.1
 [2026.12.0]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/sd-connect-s3-migrate/compare/2026.11.0...2026.12.0
 [2026.11.0]: https://gitlab.ci.csc.fi/sds-dev/sd-connect/sd-connect-s3-migrate/compare/2026.10.8...2026.11.0
